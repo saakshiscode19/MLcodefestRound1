@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Background Colour Changer</title>
+    <style>
+        /* Reset and base styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #667eea;
+            transition: background-color 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 20px;
+        }
+
+        /* Main card container */
+        .card-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 3rem 2.5rem;
+            box-shadow: 
+                0 20px 40px rgba(0, 0, 0, 0.1),
+                0 8px 16px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            min-width: 350px;
+            max-width: 450px;
+            width: 90%;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transform: translateY(0);
+            transition: all 0.3s ease;
+        }
+
+        .card-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 
+                0 25px 50px rgba(0, 0, 0, 0.15),
+                0 12px 24px rgba(0, 0, 0, 0.08);
+        }
+
+        /* Main heading */
+        .main-heading {
+            color: #2d3748;
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.5px;
+            line-height: 1.2;
+        }
+
+        /* Color display section */
+        .color-display {
+            margin: 2rem 0;
+            padding: 1.5rem;
+            background: #f8fafc;
+            border-radius: 16px;
+            border: 2px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+
+        .color-label {
+            color: #4a5568;
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .color-code {
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #2d3748;
+            background: #ffffff;
+            padding: 0.75rem 1rem;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            display: inline-block;
+            min-width: 120px;
+            transition: all 0.3s ease;
+        }
+
+        .color-code:hover {
+            background: #f1f5f9;
+            transform: scale(1.05);
+        }
+
+        /* Change button */
+        .change-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 1rem 2.5rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+            position: relative;
+            overflow: hidden;
+            min-width: 200px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .change-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .change-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+            background: linear-gradient(135deg, #5a67d8 0%, #6b46c1 100%);
+        }
+
+        .change-btn:hover::before {
+            left: 100%;
+        }
+
+        .change-btn:active {
+            transform: translateY(0);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        /* Loading animation */
+        .change-btn.loading {
+            pointer-events: none;
+            opacity: 0.8;
+        }
+
+        .change-btn.loading::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 20px;
+            height: 20px;
+            margin: -10px 0 0 -10px;
+            border: 2px solid transparent;
+            border-top: 2px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Instructions */
+        .instructions {
+            margin-top: 2rem;
+            color: #718096;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            font-style: italic;
+        }
+
+        /* Responsive design */
+        @media (max-width: 480px) {
+            .card-container {
+                padding: 2rem 1.5rem;
+                min-width: 300px;
+            }
+
+            .main-heading {
+                font-size: 1.6rem;
+            }
+
+            .color-code {
+                font-size: 1.2rem;
+            }
+
+            .change-btn {
+                padding: 0.9rem 2rem;
+                font-size: 1rem;
+                min-width: 180px;
+            }
+        }
+
+        @media (max-width: 320px) {
+            .card-container {
+                padding: 1.5rem 1rem;
+            }
+
+            .main-heading {
+                font-size: 1.4rem;
+            }
+        }
+
+        /* Color transition animation */
+        .color-changing {
+            animation: colorPulse 0.8s ease-in-out;
+        }
+
+        @keyframes colorPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        /* Success feedback */
+        .color-display.updated {
+            background: #f0fff4;
+            border-color: #68d391;
+            transform: scale(1.02);
+        }
+
+        .color-display.updated .color-code {
+            background: #e6fffa;
+            border-color: #4fd1c7;
+        }
+    </style>
+</head>
+<body>
+    <!-- Main card container -->
+    <div class="card-container">
+        <!-- Main heading -->
+        <h1 class="main-heading">Background Colour Changer</h1>
+        
+        <!-- Color display section -->
+        <div class="color-display" id="colorDisplay">
+            <div class="color-label">Current Color</div>
+            <div class="color-code" id="colorCode" title="Click to copy">#667eea</div>
+        </div>
+        
+        <!-- Change background button -->
+        <button class="change-btn" id="changeBtn" aria-label="Change background color">
+            <span id="btnText">Change Background Colour</span>
+        </button>
+        
+        <!-- Instructions -->
+        <p class="instructions">
+            Click the button to generate a random background color with smooth transitions
+        </p>
+    </div>
+
+    <script>
+        // Background Color Changer Application
+        class BackgroundChanger {
+            constructor() {
+                // Get DOM elements
+                this.body = document.body;
+                this.colorDisplay = document.getElementById('colorDisplay');
+                this.colorCode = document.getElementById('colorCode');
+                this.changeBtn = document.getElementById('changeBtn');
+                this.btnText = document.getElementById('btnText');
+                
+                // Initialize current color
+                this.currentColor = '#667eea';
+                
+                // Bind event listeners
+                this.initEventListeners();
+                
+                // Update initial display
+                this.updateColorDisplay();
+            }
+
+            /**
+             * Initialize event listeners
+             */
+            initEventListeners() {
+                // Change button click handler
+                this.changeBtn.addEventListener('click', () => {
+                    this.changeBackgroundColor();
+                });
+
+                // Color code click handler (copy to clipboard)
+                this.colorCode.addEventListener('click', () => {
+                    this.copyColorToClipboard();
+                });
+
+                // Keyboard support
+                document.addEventListener('keydown', (event) => {
+                    if (event.code === 'Space' || event.key === 'Enter') {
+                        event.preventDefault();
+                        this.changeBackgroundColor();
+                    }
+                });
+            }
+
+            /**
+             * Generate a random hexadecimal color
+             * @returns {string} Valid hex color code
+             */
+            generateRandomColor() {
+                // Generate random values for RGB
+                const r = Math.floor(Math.random() * 256);
+                const g = Math.floor(Math.random() * 256);
+                const b = Math.floor(Math.random() * 256);
+                
+                // Convert to hexadecimal and ensure 2 digits
+                const hex = '#' + 
+                    r.toString(16).padStart(2, '0') +
+                    g.toString(16).padStart(2, '0') +
+                    b.toString(16).padStart(2, '0');
+                
+                return hex.toLowerCase();
+            }
+
+            /**
+             * Change the background color to a random one
+             */
+            changeBackgroundColor() {
+                // Prevent multiple rapid clicks
+                if (this.changeBtn.classList.contains('loading')) {
+                    return;
+                }
+
+                // Add loading state
+                this.changeBtn.classList.add('loading');
+                this.btnText.textContent = 'Changing...';
+
+                // Generate new color (ensure it's different from current)
+                let newColor;
+                do {
+                    newColor = this.generateRandomColor();
+                } while (newColor === this.currentColor);
+
+                // Add color changing animation
+                this.body.classList.add('color-changing');
+
+                // Apply new background color with delay for smooth transition
+                setTimeout(() => {
+                    this.currentColor = newColor;
+                    this.body.style.backgroundColor = this.currentColor;
+                    this.updateColorDisplay();
+                    this.showUpdateFeedback();
+                }, 200);
+
+                // Remove loading state
+                setTimeout(() => {
+                    this.changeBtn.classList.remove('loading');
+                    this.btnText.textContent = 'Change Background Colour';
+                    this.body.classList.remove('color-changing');
+                }, 800);
+            }
+
+            /**
+             * Update the color display with current color
+             */
+            updateColorDisplay() {
+                this.colorCode.textContent = this.currentColor.toUpperCase();
+                this.colorCode.style.color = this.currentColor;
+            }
+
+            /**
+             * Show visual feedback when color is updated
+             */
+            showUpdateFeedback() {
+                this.colorDisplay.classList.add('updated');
+                
+                setTimeout(() => {
+                    this.colorDisplay.classList.remove('updated');
+                }, 1000);
+            }
+
+            /**
+             * Copy color code to clipboard
+             */
+            async copyColorToClipboard() {
+                try {
+                    await navigator.clipboard.writeText(this.currentColor);
+                    
+                    // Show temporary feedback
+                    const originalText = this.colorCode.textContent;
+                    this.colorCode.textContent = 'COPIED!';
+                    this.colorCode.style.color = '#48bb78';
+                    
+                    setTimeout(() => {
+                        this.colorCode.textContent = originalText;
+                        this.colorCode.style.color = this.currentColor;
+                    }, 1000);
+                    
+                } catch (err) {
+                    console.log('Failed to copy color code:', err);
+                    
+                    // Fallback for older browsers
+                    const textArea = document.createElement('textarea');
+                    textArea.value = this.currentColor;
+                    document.body.appendChild(textArea);
+                    textArea.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(textArea);
+                }
+            }
+
+            /**
+             * Get current color (for debugging)
+             * @returns {string} Current background color
+             */
+            getCurrentColor() {
+                return this.currentColor;
+            }
+
+            /**
+             * Set specific color (for testing)
+             * @param {string} color - Hex color code
+             */
+            setColor(color) {
+                if (/^#[0-9A-F]{6}$/i.test(color)) {
+                    this.currentColor = color.toLowerCase();
+                    this.body.style.backgroundColor = this.currentColor;
+                    this.updateColorDisplay();
+                    this.showUpdateFeedback();
+                } else {
+                    console.error('Invalid color format. Use #RRGGBB format.');
+                }
+            }
+        }
+
+        // Initialize the application when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            window.backgroundChanger = new BackgroundChanger();
+        });
+
+        // Additional utility functions for enhanced functionality
+
+        /**
+         * Generate a palette of complementary colors
+         * @param {string} baseColor - Base hex color
+         * @returns {Array} Array of complementary colors
+         */
+        function generateColorPalette(baseColor) {
+            // This could be extended for future features
+            const colors = [];
+            const base = parseInt(baseColor.slice(1), 16);
+            
+            for (let i = 0; i < 5; i++) {
+                const variation = (base + (i * 0x333333)) % 0xFFFFFF;
+                colors.push('#' + variation.toString(16).padStart(6, '0'));
+            }
+            
+            return colors;
+        }
+
+        /**
+         * Calculate color brightness (for future contrast features)
+         * @param {string} color - Hex color code
+         * @returns {number} Brightness value (0-255)
+         */
+        function getColorBrightness(color) {
+            const hex = color.replace('#', '');
+            const r = parseInt(hex.substr(0, 2), 16);
+            const g = parseInt(hex.substr(2, 2), 16);
+            const b = parseInt(hex.substr(4, 2), 16);
+            
+            return (r * 299 + g * 587 + b * 114) / 1000;
+        }
+    </script>
+</body>
+</html>
